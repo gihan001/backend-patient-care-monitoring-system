@@ -1,102 +1,133 @@
 # Patient Care Monitoring System (PCMS) – Backend
 
+**A RESTful backend application for managing patient information, monitoring manually recorded vital signs, and supporting clinical care workflows in small hospitals and clinics.**
+
+---
+
 ## 1. Project Overview
 
-The **Patient Care Monitoring System (PCMS)** is a web-based application designed to support small hospitals and clinics.
+The **Patient Care Monitoring System (PCMS)** is a web-based healthcare management application designed to support small hospitals and clinics.
 
-The backend provides the server-side functionality required by the PCMS frontend.
+This repository contains the backend application, responsible for business logic, REST API development, authentication, authorisation, data validation, and database operations.
 
-It handles application business logic, authentication, authorisation, data validation, database operations and REST API communication.
+The backend communicates with the separately maintained React frontend through RESTful APIs and stores application data in MongoDB Atlas.
 
-The system supports three main user roles:
+### Main User Roles
 
-1. Administrator
-2. Doctor
-3. Nurse
+| Role | Responsibilities |
+|---|---|
+| Administrator | Manage user accounts, roles, and system activities |
+| Doctor | Manage patients, review health records, record vital signs, and manage clinical care |
+| Nurse | Manage assigned patients, record vital signs, and maintain care records |
 
-The backend provides functionality for:
+### Main System Features
 
-- User authentication and role management.
+- User authentication and role-based access control.
 - Patient registration and management.
 - Manual vital-sign recording.
-- Patient health history and records.
-- Monitoring alerts.
-- Care notes and tasks.
-- Activity logging.
+- Patient health history and vital-sign trends.
+- Monitoring alerts based on configured thresholds.
+- Clinical care notes and task management.
+- System activity logging.
 
-All vital signs are entered manually by authorised doctors and nurses.
+**Important:** Vital signs are entered manually by authorised doctors and nurses. The system does not use IoT devices or automatic sensor monitoring.
 
-## 2. Technologies Used
+---
+
+## 2. System Architecture
+
+PCMS uses a three-layer application architecture consisting of the frontend, backend, and database.
+
+```mermaid
+flowchart TB
+    U["Administrator / Doctor / Nurse"]
+
+    subgraph FRONTEND["Frontend Repository"]
+        R["React + TypeScript"]
+        A["Axios API Services"]
+        R --> A
+    end
+
+    subgraph BACKEND["Backend Repository"]
+        C["REST Controllers"]
+        S["Service Layer"]
+        RP["Repository Layer"]
+        C --> S --> RP
+    end
+
+    DB[("MongoDB Atlas")]
+
+    U --> R
+    A <-->|"REST API / JSON / JWT"| C
+    RP <--> DB
+```
+
+### Communication Flow
+
+1. A user performs an action through the React frontend.
+2. Axios sends an HTTP request to the backend.
+3. Spring Boot receives the request through a REST controller.
+4. The service layer processes the business logic.
+5. The repository layer communicates with MongoDB.
+6. The backend returns a JSON response.
+7. The frontend displays the result.
+
+### Architectural Principles
+
+- Separation of concerns.
+- Feature-based package organisation.
+- Layered application design.
+- RESTful API communication.
+- Centralised configuration.
+- Secure handling of application credentials.
+- Maintainable and testable code.
+
+---
+
+## 3. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Java | Backend programming language |
+| Java 21 | Backend programming language |
 | Spring Boot | Backend application framework |
-| Spring Web | Developing REST APIs |
-| Spring Security | Authentication and access control |
+| Spring Web | REST API development |
+| Spring Security | Authentication and authorisation |
 | JWT | Token-based authentication |
-| Spring Data MongoDB | Database communication |
-| MongoDB Atlas | Cloud database platform |
+| Spring Data MongoDB | Database integration |
+| MongoDB Atlas | Cloud-hosted database |
 | Maven | Dependency and build management |
-| JUnit | Automated testing |
+| JUnit 5 | Automated testing |
 
-## 3. Backend Architecture
+The frontend uses a separate technology stack:
 
-The backend follows a **package-by-feature architecture with separate technical layers inside each feature**.
+- React
+- TypeScript
+- HTML
+- CSS
+- Bootstrap
+- Axios
 
-This approach organises related functionality together and improves maintainability.
+---
 
-The main backend layers are:
+## 4. Repository Structure
 
-1. Controller Layer
-2. Service Layer
-3. Repository Layer
-4. Database Layer
+The frontend and backend are maintained in separate GitHub repositories.
 
-### Architecture Diagram
+### Backend Repository
 
-```text
-             FRONTEND APPLICATION
-               React + TypeScript
-                       |
-                       |
-                 Axios Request
-                       |
-                       v
-              SPRING BOOT BACKEND
-                       |
-                       v
-                CONTROLLER LAYER
-               (REST API Endpoints)
-                       |
-                       v
-                 SERVICE LAYER
-                (Business Logic)
-                       |
-                       v
-               REPOSITORY LAYER
-              (Spring Data MongoDB)
-                       |
-                       v
-                  MONGODB ATLAS
-                  (Database)
-```
+**Repository:** `backend-patient-care-monitoring-system`
 
-### Layer Responsibilities
+**GitHub:**  
+https://github.com/gihan001/backend-patient-care-monitoring-system
 
-| Layer | Responsibility |
-|---|---|
-| Controller | Receives HTTP requests and returns HTTP responses |
-| Service | Implements business rules and application logic |
-| Repository | Performs database operations |
-| Database | Stores application data in MongoDB |
-
-## 4. Backend Repository Folder Structure
-
-The following is the agreed initial folder structure for the PCMS backend.
+### Agreed Backend Folder Structure
 
 ```text
-backend-patient-care-monitoring-system/
+PCMS-Backend/
+│
+├── .mvn/
+│   └── wrapper/
+│       └── maven-wrapper.properties
 │
 ├── src/
 │   │
@@ -134,37 +165,33 @@ backend-patient-care-monitoring-system/
 │           └── com/
 │               └── pcms/
 │
-├── .mvn/
-│
+├── .gitignore
 ├── mvnw
 ├── mvnw.cmd
 ├── pom.xml
-├── .gitignore
 └── README.md
 ```
 
-Additional configuration files generated by Spring Boot and Maven may also exist.
-
-## 5. Package Responsibilities
+### Package Responsibilities
 
 | Package | Responsibility |
 |---|---|
-| config | Application configuration classes |
-| security | Spring Security, JWT validation and access control |
-| auth | Login and authentication functionality |
-| user | Staff account and role management |
-| patient | Patient profiles and admission management |
-| vital | Manual vital-sign recording and history |
-| alert | Monitoring alerts and threshold management |
-| care | Care notes and care task management |
-| audit | Activity logs |
-| common | Shared exceptions, utilities and common components |
+| `config` | Application configuration |
+| `security` | Spring Security, JWT validation and access control |
+| `auth` | Login and authentication workflows |
+| `user` | User accounts and role management |
+| `patient` | Patient profiles and admission management |
+| `vital` | Manual vital-sign recording and history |
+| `alert` | Monitoring alerts and thresholds |
+| `care` | Care notes and care tasks |
+| `audit` | Activity logging |
+| `common` | Shared exceptions, utilities and common components |
 
-## 6. Internal Feature Organisation
+### Internal Feature Structure
 
 Each feature can contain its own technical layers.
 
-Example: Patient Management.
+Example:
 
 ```text
 patient/
@@ -186,286 +213,440 @@ patient/
     └── PatientResponse.java
 ```
 
-### Responsibilities
+**Note:** This is the agreed target structure. Additional packages and classes will be introduced as the corresponding features are developed.
 
-**Controller**
+---
 
-- Receives HTTP requests from the frontend.
-- Calls the appropriate service methods.
-- Returns HTTP responses.
+## 5. Prerequisites
 
-**Service**
+Before setting up the backend, install the following:
 
-- Implements business logic.
-- Validates application rules.
-- Coordinates application operations.
+| Software | Requirement |
+|---|---|
+| Java JDK | 21 or compatible project-configured version |
+| Git | Latest stable version |
+| Visual Studio Code | Recommended IDE |
+| MongoDB Atlas | Database account and cluster |
+| Maven | Maven Wrapper is included in the repository |
 
-**Repository**
+Verify your Java installation:
 
-- Communicates with MongoDB.
-- Saves, retrieves, updates and deletes data.
-
-**Model**
-
-- Represents the application's data structures.
-- Maps Java objects to MongoDB documents.
-
-**DTO (Data Transfer Object)**
-
-- Defines the data received from the frontend.
-- Defines the data returned to the frontend.
-- Helps separate API data from internal database models.
-
-These internal folders will be created as the corresponding features are implemented.
-
-## 7. REST API Structure
-
-The backend exposes REST APIs for frontend communication.
-
-The agreed API version prefix is:
-
-```text
-/api/v1
+```powershell
+java -version
 ```
 
-Example API endpoints:
+Verify Git:
 
-| HTTP Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/v1/auth/login` | User login |
-| GET | `/api/v1/patients` | Retrieve patients |
-| POST | `/api/v1/patients` | Register a patient |
-| GET | `/api/v1/patients/{id}` | Retrieve a patient |
-| POST | `/api/v1/vitals` | Record vital signs |
-| GET | `/api/v1/vitals/{patientId}` | Retrieve patient vital history |
-
-These are planned API examples. Actual endpoints will be implemented and documented as development progresses.
-
-The backend uses JSON for request and response data.
-
-## 8. MongoDB Database Configuration
-
-MongoDB Atlas is the primary database for PCMS.
-
-The backend uses Spring Data MongoDB to communicate with the database.
-
-The database stores:
-
-- User accounts and roles.
-- Patient information.
-- Vital-sign records.
-- Monitoring alerts.
-- Care notes.
-- Care tasks.
-- Activity logs.
-
-### Connection Configuration
-
-The MongoDB connection string is provided through an environment variable.
-
-Environment variable:
-
-```text
-MONGODB_URI
+```powershell
+git --version
 ```
 
-The backend `application.properties` contains:
+The repository includes Maven Wrapper scripts, so a separate Maven installation is not required for normal project builds.
 
-```properties
-spring.application.name=pcms-backend
-spring.mongodb.uri=${MONGODB_URI}
-```
+---
 
-The actual MongoDB connection string must never be committed to GitHub.
+## 6. Getting Started
 
-Database credentials should be stored securely in environment variables.
+Follow these steps to run the backend locally.
 
-## 9. Authentication and Security
-
-PCMS uses Spring Security and JWT for authentication and authorisation.
-
-The authentication workflow:
-
-1. A user submits login credentials through the frontend.
-2. The backend receives the login request.
-3. The backend verifies the credentials.
-4. The backend generates a JWT after successful authentication.
-5. The frontend receives the authentication response.
-6. The frontend includes the token in subsequent authorised API requests.
-7. Spring Security validates the token and checks access permissions.
-
-The system supports role-based access control for:
-
-- Administrator
-- Doctor
-- Nurse
-
-The backend is responsible for enforcing permissions. Frontend restrictions alone are not sufficient for security.
-
-## 10. Getting Started
-
-### Prerequisites
-
-Install the following tools:
-
-- Java JDK (version configured in `pom.xml`).
-- Git.
-- Maven (optional, because the project includes Maven Wrapper).
-- Visual Studio Code or IntelliJ IDEA.
-- MongoDB Atlas account.
-
-### Clone the Repository
+### Step 1 – Clone the Repository
 
 ```bash
 git clone https://github.com/gihan001/backend-patient-care-monitoring-system.git
 ```
 
-### Navigate to the Project
+### Step 2 – Navigate to the Project
 
 ```bash
 cd backend-patient-care-monitoring-system
 ```
 
-### Configure MongoDB
+### Step 3 – Open the Project
 
-Set the `MONGODB_URI` environment variable with your MongoDB Atlas connection string.
+Open the cloned project using Visual Studio Code or your preferred Java IDE.
 
-Example for Windows PowerShell:
+### Step 4 – Configure Environment Variables
 
-```powershell
-$env:MONGODB_URI="your-mongodb-connection-string"
+The backend requires a MongoDB Atlas connection string.
+
+Create or obtain your MongoDB Atlas connection string.
+
+It generally follows this format:
+
+```text
+mongodb+srv://<username>:<password>@<cluster-address>/<database-name>
 ```
 
-Replace the example value with the actual connection string.
+Do not commit your actual database credentials to GitHub.
 
-Do not share or commit the actual connection string.
+#### Windows PowerShell
 
-### Run the Application
+Set the environment variable for the current terminal session:
 
-On Windows:
+```powershell
+$env:MONGODB_URI="mongodb+srv://<username>:<password>@<cluster-address>/<database-name>"
+```
+
+Verify that it is configured:
+
+```powershell
+$env:MONGODB_URI -match '^mongodb(\+srv)?://'
+```
+
+Expected result:
+
+```text
+True
+```
+
+**Important:** Replace the placeholders with your actual MongoDB Atlas connection details. Use a dedicated database user with appropriate permissions.
+
+### Step 5 – Application Configuration
+
+The backend uses:
+
+**File:** `src/main/resources/application.properties`
+
+```properties
+spring.application.name=pcms-backend
+
+spring.mongodb.uri=${MONGODB_URI}
+```
+
+The connection string is obtained from the environment variable rather than being stored directly in the source code.
+
+### Step 6 – Run the Backend
+
+For Windows:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-The backend development server normally runs at:
+For Linux or macOS:
 
-```text
-http://localhost:8080
+```bash
+./mvnw spring-boot:run
 ```
 
-## 11. Testing
+The application should start using the configured Spring Boot port.
 
-The backend uses JUnit and Spring Boot testing support.
+The default Spring Boot port is `8080`, unless overridden by application configuration.
 
-Run the automated tests using:
+---
+
+## 7. Running Tests
+
+Automated tests help verify application functionality and prevent regressions.
+
+### Run All Tests
+
+Windows:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-Build the application using:
+Linux or macOS:
+
+```bash
+./mvnw test
+```
+
+### Build the Project
+
+Windows:
 
 ```powershell
 .\mvnw.cmd clean package
 ```
 
-Tests should be written for individual features and their business logic as development progresses.
+Linux or macOS:
 
-## 12. Development Guidelines
+```bash
+./mvnw clean package
+```
 
-To maintain a consistent backend codebase:
+A successful build should display:
 
-1. Follow the agreed package-by-feature architecture.
-2. Use Java for backend development.
-3. Use Spring Boot for application development.
-4. Keep HTTP request handling inside controllers.
-5. Keep business logic inside services.
-6. Use repositories for MongoDB operations.
-7. Use DTOs for API request and response data.
-8. Use Spring Security to protect authorised endpoints.
-9. Validate incoming requests.
-10. Avoid duplicating business logic.
-11. Write automated tests.
-12. Never commit passwords, JWT secrets or database credentials.
+```text
+BUILD SUCCESS
+```
 
-## 13. Git and GitHub Workflow
+### Testing Guidelines
 
-The backend repository uses the following branches:
+Tests should cover:
 
-- `main` – Stable project version.
-- `develop` – Integration branch.
-- `feature/*` – Individual feature development.
+- Application context loading.
+- Service-layer business logic.
+- Repository operations.
+- REST API responses.
+- Request validation.
+- Authentication and authorisation.
+- Role-based access control.
+
+Database-dependent tests should use an explicitly configured test database or an appropriate test environment. They should not accidentally depend on a developer's personal production credentials.
+
+---
+
+## 8. REST API Design
+
+The backend exposes RESTful endpoints for communication with the frontend.
+
+### API Base URL
+
+Local development:
+
+```text
+http://localhost:8080/api/v1
+```
+
+### API Design Conventions
+
+| HTTP Method | Purpose |
+|---|---|
+| GET | Retrieve information |
+| POST | Create a new resource |
+| PUT | Replace or update a resource |
+| PATCH | Partially update a resource |
+| DELETE | Delete a resource |
+
+### Planned API Modules
+
+| Module | Example Endpoint |
+|---|---|
+| Authentication | `/api/v1/auth/login` |
+| Users | `/api/v1/users` |
+| Patients | `/api/v1/patients` |
+| Vital Signs | `/api/v1/vitals` |
+| Alerts | `/api/v1/alerts` |
+| Care Notes | `/api/v1/care-notes` |
+| Care Tasks | `/api/v1/care-tasks` |
+| Activity Logs | `/api/v1/audit-logs` |
+
+These are proposed API routes for system development, not a claim that all endpoints are already implemented.
+
+### API Communication
+
+- Request and response format: JSON.
+- Authentication mechanism: JWT.
+- API version prefix: `/api/v1`.
+- Frontend HTTP client: Axios.
+- Backend API framework: Spring Web.
+
+All protected endpoints must enforce permissions on the backend.
+
+---
+
+## 9. Authentication and Security
+
+PCMS uses Spring Security and JWT-based authentication.
+
+The intended authentication workflow is:
+
+1. A user submits login credentials.
+2. The backend validates the credentials.
+3. The backend issues a JWT after successful authentication.
+4. The frontend uses the token when accessing protected endpoints.
+5. Spring Security validates the token.
+6. The backend checks the user's role and permissions.
+
+### Security Principles
+
+- Passwords must be stored using a secure password-hashing algorithm.
+- JWT signing secrets must remain private.
+- Database credentials must never be committed to GitHub.
+- Protected endpoints must enforce backend authorisation.
+- Input validation must be performed on the backend.
+- Sensitive patient information must be protected against unauthorised access.
+
+Security configuration and authentication functionality will be implemented as part of the backend development process.
+
+---
+
+## 10. Database Design
+
+MongoDB Atlas is the primary database for PCMS.
+
+The backend uses Spring Data MongoDB to perform database operations.
+
+### Planned Main Collections
+
+| Collection | Purpose |
+|---|---|
+| `users` | Staff accounts and roles |
+| `patients` | Patient profiles |
+| `admissions` | Patient admission information |
+| `vitals` | Manually recorded vital signs |
+| `alerts` | Monitoring alerts |
+| `care_notes` | Clinical care notes |
+| `care_tasks` | Care-related tasks |
+| `audit_logs` | System activity records |
+
+The final collection design and document relationships will be established during database modelling.
+
+---
+
+## 11. GitHub Collaboration Workflow
+
+The backend repository follows a feature-branch development workflow.
+
+### Branch Structure
+
+```text
+main
+  |
+  └── develop
+        |
+        ├── feature/authentication
+        ├── feature/patient-management
+        ├── feature/vital-signs
+        ├── feature/alerts
+        └── feature/care-management
+```
 
 ### Development Process
 
 1. Switch to the latest `develop` branch.
 2. Pull the latest changes.
 3. Create a feature branch.
-4. Implement the required functionality.
-5. Test the changes locally.
-6. Commit the changes.
+4. Implement the assigned functionality.
+5. Run relevant tests.
+6. Commit changes using meaningful messages.
 7. Push the feature branch to GitHub.
 8. Create a Pull Request targeting `develop`.
-9. Request a team review.
-10. Merge after approval.
+9. Request a code review.
+10. Merge approved changes.
 
-Frontend and backend development are maintained in separate GitHub repositories.
+### Example Commands
 
-Changes to API contracts should be communicated between the frontend and backend developers.
+```bash
+git switch develop
+git pull origin develop
 
-## 14. Team Development
+git switch -c feature/patient-management
+```
 
-The PCMS development team consists of three members.
+After implementation:
 
-The agreed feature responsibilities are:
+```bash
+git add .
+git commit -m "Implement patient management"
+git push -u origin feature/patient-management
+```
 
-| Team Member | Main Responsibility |
-|---|---|
-| Member 1 | Patient Management |
-| Member 2 | Vital Signs Monitoring |
-| Member 3 | Authentication and Care Management |
+Create a Pull Request on GitHub after pushing.
 
-All members should understand the complete backend architecture.
-
-The team should collaborate on API design, database models, integration testing and code reviews.
-
-## 15. Important Technical Decisions
-
-| Area | Agreed Decision |
-|---|---|
-| Backend language | Java |
-| Framework | Spring Boot |
-| Security | Spring Security |
-| Authentication | JWT |
-| Database | MongoDB Atlas |
-| Database integration | Spring Data MongoDB |
-| API architecture | REST |
-| API data format | JSON |
-| API version prefix | `/api/v1` |
-| Build tool | Maven |
-| Packaging | JAR |
-| Code organisation | Package by feature with internal layers |
-| Repository | Separate backend GitHub repository |
-| Version control | Git and GitHub |
-| Collaboration | Feature branches and Pull Requests |
-| Vital-sign input | Manual entry by authorised healthcare staff |
-
-## 16. Future Development
-
-This README describes the agreed initial backend architecture.
-
-Additional packages, classes, configurations and API endpoints will be introduced as the project develops.
-
-Significant architectural changes should be discussed and agreed upon by the development team.
-
-The purpose of this document is to maintain consistency, improve collaboration and help all team members understand the PCMS backend.
+**Important:** Frontend and backend branches are maintained independently because they belong to separate GitHub repositories.
 
 ---
 
-**Project:** Patient Care Monitoring System (PCMS)  
-**Repository:** backend-patient-care-monitoring-system  
-**Backend:** Java + Spring Boot  
-**Database:** MongoDB Atlas  
-**API Architecture:** REST APIs  
-**Authentication:** Spring Security + JWT
+## 12. Development Guidelines
+
+All contributors should follow these guidelines.
+
+### Code Organisation
+
+- Follow the agreed package-by-feature structure.
+- Use meaningful class, method and variable names.
+- Keep controllers focused on HTTP request handling.
+- Keep business rules in the service layer.
+- Use repositories for database operations.
+- Use DTOs to control API request and response data.
+
+### Database
+
+- Use MongoDB as the primary database.
+- Use Spring Data MongoDB for database integration.
+- Validate incoming data before saving it.
+- Avoid exposing internal database objects unnecessarily.
+
+### Security
+
+- Never commit passwords or private credentials.
+- Enforce authentication and authorisation on the backend.
+- Apply appropriate access permissions for administrators, doctors and nurses.
+
+### Collaboration
+
+- Work on feature branches.
+- Use meaningful commit messages.
+- Create Pull Requests for shared development.
+- Review teammates' code.
+- Test integrations before merging.
+
+---
+
+## 13. Project Development Status
+
+PCMS is under active development.
+
+The initial backend foundation has been established, including:
+
+- Spring Boot project setup.
+- Maven Wrapper configuration.
+- MongoDB Atlas cluster setup.
+- MongoDB connection configuration.
+- Environment-based database credentials.
+- Successful MongoDB Atlas connectivity test.
+- GitHub feature-branch workflow.
+- MongoDB configuration Pull Request merged into `develop`.
+
+Further development will cover:
+
+- Authentication and JWT security.
+- User and role management.
+- Patient management.
+- Manual vital-sign recording.
+- Patient health history.
+- Monitoring alerts.
+- Care notes and tasks.
+- Activity logging.
+- Frontend-backend integration.
+- Automated testing.
+
+Features listed as future development work should not be considered implemented until their functionality has been developed and tested.
+
+---
+
+## 14. Contributing
+
+Contributions from all three PCMS team members are welcome.
+
+Before contributing:
+
+1. Understand the agreed project architecture.
+2. Check the latest `develop` branch.
+3. Create a feature branch.
+4. Follow the coding and security guidelines.
+5. Test your changes.
+6. Submit a Pull Request.
+
+All significant architectural changes should be discussed and agreed upon by the development team.
+
+---
+
+## 15. Project Information
+
+| Item | Details |
+|---|---|
+| Project Name | Patient Care Monitoring System |
+| Abbreviation | PCMS |
+| Repository | Backend |
+| Architecture | Feature-based with internal layers |
+| Programming Language | Java |
+| Framework | Spring Boot |
+| Database | MongoDB Atlas |
+| Database Integration | Spring Data MongoDB |
+| API Architecture | REST |
+| Authentication | JWT |
+| Build Tool | Maven |
+| Frontend Integration | React + TypeScript |
+| Development Workflow | GitHub Feature Branches and Pull Requests |
+
+---
+
+**Patient Care Monitoring System (PCMS)**
+
+*Developed as a collaborative software engineering project by a team of three university students.*
+
