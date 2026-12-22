@@ -1,0 +1,466 @@
+{
+  "info": {
+    "name": "PCMS Backend API v1",
+    "description": "Patient Care Monitoring System (PCMS) basic REST API collection for ADMIN, DOCTOR, and NURSE testing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login as ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.environment.set('adminToken', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"admin\",\n  \"password\": \"AdminPass123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Expected: 200 OK with JWT token (no passwordHash)."
+          }
+        },
+        {
+          "name": "Login as DOCTOR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.environment.set('doctorToken', json.data.token);",
+                  "  pm.environment.set('doctorUserId', json.data.userId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"dr.perera\",\n  \"password\": \"DoctorPass123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Expected: 200 OK with JWT token."
+          }
+        },
+        {
+          "name": "Login as NURSE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.environment.set('nurseToken', json.data.token);",
+                  "  pm.environment.set('nurseUserId', json.data.userId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"nurse.maya\",\n  \"password\": \"NursePass123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Expected: 200 OK with JWT token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users (ADMIN only)",
+      "item": [
+        {
+          "name": "Create DOCTOR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('doctorUserId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"dr.perera\",\n  \"email\": \"dr.perera@pcms.local\",\n  \"password\": \"DoctorPass123!\",\n  \"fullName\": \"Dr. Kamal Perera\",\n  \"role\": \"DOCTOR\"\n}"
+            },
+            "url": "{{baseUrl}}/users",
+            "description": "Expected: 201 Created."
+          }
+        },
+        {
+          "name": "Create NURSE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('nurseUserId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"nurse.maya\",\n  \"email\": \"nurse.maya@pcms.local\",\n  \"password\": \"NursePass123!\",\n  \"fullName\": \"Maya Fernando\",\n  \"role\": \"NURSE\"\n}"
+            },
+            "url": "{{baseUrl}}/users",
+            "description": "Expected: 201 Created."
+          }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/users",
+            "description": "Expected: 200 OK."
+          }
+        },
+        {
+          "name": "Get User By ID",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{nurseUserId}}",
+            "description": "Expected: 200 OK."
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nurse.maya@pcms.local\",\n  \"fullName\": \"Maya Fernando (Senior Nurse)\",\n  \"role\": \"NURSE\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/users/{{nurseUserId}}",
+            "description": "Expected: 200 OK."
+          }
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/users/{{nurseUserId}}/deactivate",
+            "description": "Expected: 200 OK. Inactive user can no longer log in."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Patients (DOCTOR / NURSE)",
+      "item": [
+        {
+          "name": "Register Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('patientId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nimal Silva\",\n  \"dateOfBirth\": \"1985-08-22\",\n  \"gender\": \"MALE\",\n  \"contactNumber\": \"+94771234567\",\n  \"address\": \"45 Galle Road, Colombo 03\",\n  \"emergencyContact\": \"Sunil Silva (+94779876543)\"\n}"
+            },
+            "url": "{{baseUrl}}/patients",
+            "description": "Expected: 201 Created. Saves MongoDB id to patientId."
+          }
+        },
+        {
+          "name": "List / Search Patients",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/patients?name=Nimal",
+            "description": "Expected: 200 OK. Supports ?name= and ?patientId=PAT-XXXXXXXX."
+          }
+        },
+        {
+          "name": "Get Patient By ID",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/patients/{{patientId}}",
+            "description": "Expected: 200 OK."
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nimal Silva\",\n  \"dateOfBirth\": \"1985-08-22\",\n  \"gender\": \"MALE\",\n  \"contactNumber\": \"+94771112223\",\n  \"address\": \"100 Duplication Road, Colombo 04\",\n  \"emergencyContact\": \"Sunil Silva (+94779876543)\"\n}"
+            },
+            "url": "{{baseUrl}}/patients/{{patientId}}",
+            "description": "Expected: 200 OK."
+          }
+        },
+        {
+          "name": "Deactivate Patient (DOCTOR only)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/patients/{{patientId}}/deactivate",
+            "description": "Expected: 200 OK (or 409 Conflict if patient still has an active admission)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admissions / Visits",
+      "item": [
+        {
+          "name": "Admit Patient (DOCTOR only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('visitId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"admissionReason\": \"High fever and chest observation\"\n}"
+            },
+            "url": "{{baseUrl}}/visits",
+            "description": "Expected: 201 Created. Automatically assigns the admitting doctor to the visit."
+          }
+        },
+        {
+          "name": "Get Admission By ID",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/visits/{{visitId}}",
+            "description": "Expected: 200 OK."
+          }
+        },
+        {
+          "name": "Get Patient Admission History",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/visits/patient/{{patientId}}",
+            "description": "Expected: 200 OK."
+          }
+        },
+        {
+          "name": "Get Active Admission",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/visits/patient/{{patientId}}/active",
+            "description": "Expected: 200 OK (or 404 Not Found if none active)."
+          }
+        },
+        {
+          "name": "Discharge Patient (DOCTOR only)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/visits/{{visitId}}/discharge",
+            "description": "Expected: 200 OK. Discharged admission rejects new vital signs (409)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Assignments",
+      "item": [
+        {
+          "name": "Assign NURSE to Admission (DOCTOR only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('assignmentId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"visitId\": \"{{visitId}}\",\n  \"userId\": \"{{nurseUserId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/assignments",
+            "description": "Expected: 201 Created. Repeating the same request returns 409 Conflict."
+          }
+        },
+        {
+          "name": "List Assignments",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/assignments?visitId={{visitId}}",
+            "description": "Expected: 200 OK. Optional filters: patientId, visitId, userId, status."
+          }
+        },
+        {
+          "name": "Deactivate Assignment (DOCTOR only)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{doctorToken}}" }] },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/assignments/{{assignmentId}}/deactivate",
+            "description": "Expected: 200 OK."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Vital Signs (Assigned DOCTOR / NURSE)",
+      "item": [
+        {
+          "name": "Record Heart Rate (NURSE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('vitalSignId', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{nurseToken}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"visitId\": \"{{visitId}}\",\n  \"type\": \"HEART_RATE\",\n  \"value\": 78\n}"
+            },
+            "url": "{{baseUrl}}/vitals",
+            "description": "Expected: 201 Created. Unit automatically set to bpm."
+          }
+        },
+        {
+          "name": "Record Blood Pressure (NURSE)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{nurseToken}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"visitId\": \"{{visitId}}\",\n  \"type\": \"BLOOD_PRESSURE\",\n  \"systolic\": 120,\n  \"diastolic\": 80\n}"
+            },
+            "url": "{{baseUrl}}/vitals",
+            "description": "Expected: 201 Created. Unit automatically set to mmHg."
+          }
+        },
+        {
+          "name": "Get Vital Sign By ID",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{nurseToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/vitals/{{vitalSignId}}",
+            "description": "Expected: 200 OK."
+          }
+        },
+        {
+          "name": "Get Patient Vital History (with optional filters)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{nurseToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/vitals/patient/{{patientId}}?type=HEART_RATE",
+            "description": "Expected: 200 OK. Optional filters: type, from (ISO-8601), to (ISO-8601)."
+          }
+        },
+        {
+          "name": "Get Latest Vital Signs",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{nurseToken}}" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/vitals/patient/{{patientId}}/latest",
+            "description": "Expected: 200 OK. Returns latest VALID record per vital-sign type."
+          }
+        }
+      ]
+    }
+  ]
+}
