@@ -1,11 +1,14 @@
+
 package com.pcms.patient.service;
 
 import com.pcms.patient.model.Patient;
 import com.pcms.patient.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class PatientService {
@@ -18,6 +21,19 @@ public class PatientService {
 
     // Register a new patient
     public Patient savePatient(Patient patient) {
+
+        String generatedId = UUID.randomUUID()
+                .toString()
+                .substring(0, 8)
+                .toUpperCase();
+
+        patient.setPatientId("PAT-" + generatedId);
+        patient.setStatus("ACTIVE");
+
+        Instant now = Instant.now();
+        patient.setCreatedAt(now);
+        patient.setUpdatedAt(now);
+
         return patientRepository.save(patient);
     }
 
@@ -26,22 +42,37 @@ public class PatientService {
         return patientRepository.findAll();
     }
 
+    // Search patients by name or patient ID
+public List<Patient> searchPatients(String keyword) {
+
+    List<Patient> patients =
+            patientRepository.findByFullNameContainingIgnoreCase(keyword);
+
+    patients.addAll(
+            patientRepository.findByPatientIdContainingIgnoreCase(keyword)
+    );
+
+    return patients;
+}
     // Get patient by ID
     public Optional<Patient> getPatientById(String id) {
         return patientRepository.findById(id);
     }
 
     // Update patient details
-    public Optional<Patient> updatePatient(String id, Patient updatedPatient) {
+    public Optional<Patient> updatePatient(
+            String id, Patient updatedPatient) {
 
         return patientRepository.findById(id).map(patient -> {
 
-            patient.setFirstName(updatedPatient.getFirstName());
-            patient.setLastName(updatedPatient.getLastName());
-            patient.setGender(updatedPatient.getGender());
+            patient.setFullName(updatedPatient.getFullName());
             patient.setDateOfBirth(updatedPatient.getDateOfBirth());
+            patient.setGender(updatedPatient.getGender());
             patient.setContactNumber(updatedPatient.getContactNumber());
             patient.setAddress(updatedPatient.getAddress());
+            patient.setEmergencyContact(updatedPatient.getEmergencyContact());
+
+            patient.setUpdatedAt(Instant.now());
 
             return patientRepository.save(patient);
         });

@@ -30,6 +30,15 @@ public class PatientController {
         return ResponseEntity.ok(patientService.getAllPatients());
     }
 
+    // Search patients by name or patient ID
+@GetMapping("/search")
+public ResponseEntity<List<Patient>> searchPatients(
+        @RequestParam String keyword) {
+
+    return ResponseEntity.ok(
+            patientService.searchPatients(keyword)
+    );
+}
     // Get patient by ID
     @GetMapping("/{id}")
     public ResponseEntity<Patient> getPatientById(@PathVariable String id) {
@@ -37,6 +46,7 @@ public class PatientController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
+
 
     // Update patient details
     @PutMapping("/{id}")
