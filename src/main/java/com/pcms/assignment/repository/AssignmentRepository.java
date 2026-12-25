@@ -1,3 +1,4 @@
+
 package com.pcms.assignment.repository;
 
 import com.pcms.assignment.model.Assignment;
@@ -10,4 +11,10 @@ public interface AssignmentRepository extends MongoRepository<Assignment, String
     List<Assignment> findByPatientId(String patientId);
 
     List<Assignment> findByStaffId(String staffId);
+
+    boolean existsByVisitIdAndUserIdAndRole(
+            String visitId,
+            String userId,
+            String role
+    );
 }

@@ -1,3 +1,4 @@
+
 package com.pcms.assignment.model;
 
 import org.springframework.data.annotation.Id;
@@ -10,6 +11,8 @@ public class Assignment {
     private String id;
 
     private String patientId;
+    private String visitId;
+    private String userId;
     private String staffId;
     private String staffName;
     private String role;
@@ -29,6 +32,22 @@ public class Assignment {
 
     public void setPatientId(String patientId) {
         this.patientId = patientId;
+    }
+
+    public String getVisitId() {
+        return visitId;
+    }
+
+    public void setVisitId(String visitId) {
+        this.visitId = visitId;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public String getStaffId() {

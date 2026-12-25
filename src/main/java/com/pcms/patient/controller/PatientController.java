@@ -4,12 +4,14 @@ import com.pcms.patient.model.Patient;
 import com.pcms.patient.service.PatientService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/patients")
 @CrossOrigin(origins = "*")
+@PreAuthorize("hasRole('DOCTOR')")
 public class PatientController {
 
     private final PatientService patientService;
@@ -19,10 +21,13 @@ public class PatientController {
     }
 
     // Register a new patient
-    @PostMapping
-    public ResponseEntity<Patient> createPatient(@RequestBody Patient patient) {
-        return ResponseEntity.ok(patientService.savePatient(patient));
-    }
+  @PostMapping
+public ResponseEntity<Patient> createPatient(@RequestBody Patient patient) {
+
+    Patient savedPatient = patientService.savePatient(patient);
+
+    return ResponseEntity.status(201).body(savedPatient);
+}
 
     // Get all patients
     @GetMapping

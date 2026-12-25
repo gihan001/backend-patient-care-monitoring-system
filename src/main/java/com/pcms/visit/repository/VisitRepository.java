@@ -9,4 +9,8 @@ public interface VisitRepository extends MongoRepository<Visit, String> {
 
     List<Visit> findByPatientId(String patientId);
 
+    boolean existsByPatientIdAndStatus(
+            String patientId,
+            String status
+    );
 }

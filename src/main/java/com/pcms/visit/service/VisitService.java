@@ -1,7 +1,10 @@
+
 package com.pcms.visit.service;
 
 import com.pcms.visit.model.Visit;
 import com.pcms.visit.repository.VisitRepository;
+import com.pcms.common.ConflictException;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,6 +21,19 @@ public class VisitService {
 
     // Admit a patient
     public Visit admitPatient(Visit visit) {
+
+        boolean alreadyAdmitted =
+                visitRepository.existsByPatientIdAndStatus(
+                        visit.getPatientId(),
+                        "ADMITTED"
+                );
+
+        if (alreadyAdmitted) {
+            throw new ConflictException(
+                    "Patient is already admitted"
+            );
+        }
+
         visit.setStatus("ADMITTED");
         visit.setDischargeDate(null);
 
@@ -40,7 +56,8 @@ public class VisitService {
     }
 
     // Discharge a patient
-    public Optional<Visit> dischargePatient(String id, String dischargeDate) {
+    public Optional<Visit> dischargePatient(
+            String id, String dischargeDate) {
 
         return visitRepository.findById(id).map(visit -> {
 
