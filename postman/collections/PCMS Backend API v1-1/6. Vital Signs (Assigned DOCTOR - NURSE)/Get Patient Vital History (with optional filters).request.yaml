@@ -1,0 +1,11 @@
+$kind: http-request
+description: "Expected: 200 OK. Optional filters: type, from (ISO-8601), to (ISO-8601)."
+url: "{{baseUrl}}/vitals/patient/{{patientId}}?type=HEART_RATE"
+method: GET
+queryParams:
+  type: HEART_RATE
+auth:
+  type: bearer
+  credentials:
+    token: "{{nurseToken}}"
+order: 4000

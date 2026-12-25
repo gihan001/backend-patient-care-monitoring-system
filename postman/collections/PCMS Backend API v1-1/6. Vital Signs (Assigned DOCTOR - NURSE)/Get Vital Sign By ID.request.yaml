@@ -1,0 +1,9 @@
+$kind: http-request
+description: "Expected: 200 OK."
+url: "{{baseUrl}}/vitals/{{vitalSignId}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{nurseToken}}"
+order: 3000

@@ -1,0 +1,27 @@
+$kind: http-request
+description: "Expected: 201 Created. Unit automatically set to bpm."
+url: "{{baseUrl}}/vitals"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "patientId": "{{patientId}}",
+      "visitId": "{{visitId}}",
+      "type": "HEART_RATE",
+      "value": 78
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{nurseToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 201) {
+        pm.environment.set('vitalSignId', pm.response.json().data.id);
+      }
+    language: text/javascript
+order: 1000

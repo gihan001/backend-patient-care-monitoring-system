@@ -1,0 +1,9 @@
+$kind: http-request
+description: "Expected: 200 OK. Returns latest VALID record per vital-sign type."
+url: "{{baseUrl}}/vitals/patient/{{patientId}}/latest"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{nurseToken}}"
+order: 5000

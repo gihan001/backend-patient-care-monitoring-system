@@ -1,0 +1,21 @@
+$kind: http-request
+description: "Expected: 201 Created. Unit automatically set to mmHg."
+url: "{{baseUrl}}/vitals"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "patientId": "{{patientId}}",
+      "visitId": "{{visitId}}",
+      "type": "BLOOD_PRESSURE",
+      "systolic": 120,
+      "diastolic": 80
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{nurseToken}}"
+order: 2000
